@@ -348,7 +348,7 @@ export class TasksService {
 ```
 Browser Cache (Static Assets)
         ↓ (Cache-Control: max-age=3600)
-CDN (CloudFlare, CloudFront)
+CDN (Cloudflare, CloudFront)
         ↓ (Vary: Authorization)
 Application Cache (Redis)
         ↓ (TTL: 5-60 minutes)

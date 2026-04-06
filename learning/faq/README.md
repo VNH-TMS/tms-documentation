@@ -24,7 +24,7 @@ A: Start with [architecture/README.md](../../architecture/) and [guides/develope
 
 **Q: What's the tech stack?**  
 A: Frontend: Next.js / Angular, Backend: NestJS, Database: PostgreSQL, Cache: Redis, Queue: BullMQ  
-See [TMS-Technology-Stack-Standard.md](../../TMS-Technology-Stack-Standard.md)
+See [TMS-Technology-Stack-Standard.md](../../architecture/foundation/TMS-Technology-Stack-Standard.md)
 
 **Q: How do I work on a change?**  
 A: See [guides/developer/README.md](../../guides/developer/) for role-based implementation guidance
@@ -33,7 +33,7 @@ A: See [guides/developer/README.md](../../guides/developer/) for role-based impl
 A: See [governance/policies/TMS-Environment-Promotion.md](../../governance/policies/TMS-Environment-Promotion.md) and [guides/operator/README.md](../../guides/operator/)
 
 **Q: What's the architecture?**  
-A: See [architecture/README.md](../../architecture/) and [TMS-Platform-Big-Picture.md](../../TMS-Platform-Big-Picture.md)
+A: See [architecture/README.md](../../architecture/) and [TMS-Platform-Big-Picture.md](../../architecture/platform/TMS-Platform-Big-Picture.md)
 
 ## Security Questions
 

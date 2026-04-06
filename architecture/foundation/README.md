@@ -2,30 +2,23 @@
 title: Foundation Architecture
 doc-type: Architecture Reference
 status: Active
-last-updated: 2026-04-03
+last-updated: 2026-04-06
 ---
 
-# 🏗️ Foundation Architecture
+# Foundation Architecture
 
-Core infrastructure and platform foundation documents.
+This folder contains the repository and platform foundation standards for TMS.
 
 ## Documents
 
-### Repository Architecture & Organization
-- **File:** `TMS-Repository-Architecture.md`
-- **Purpose:** Project structure, naming conventions, folder organization
-- **For:** Developers, Tech leads
+- [Repository Architecture](TMS-Repository-Architecture.md) - repository landscape and ownership
+- [Software Architecture Overview](TMS-Software-Architecture-Overview.md) - approved architecture patterns
+- [Technology Stack Standard](TMS-Technology-Stack-Standard.md) - approved languages and platforms
+- [CI/CD Architecture](TMS-CI-CD.md) - build and release flow
 
-### CI/CD & Deployment Architecture  
-- **File:** `TMS-CI-CD.md` (see [../../TMS-Deployment-CI-CD.md](../../TMS-Deployment-CI-CD.md))
-- **Purpose:** GitHub Actions workflows, Docker, Kubernetes patterns
-- **For:** DevOps, Backend leads
+## How To Use This Folder
 
-### Technology Stack Standards
-- **File:** `TMS-Technology-Stack-Standard.md`
-- **Purpose:** Approved tech choices, versions, usage guidelines
-- **For:** All engineers, Architects
+- Open the repository architecture hub when you need ownership and boundary rules.
+- This is a documentation-only folder.
 
----
-
-**Last Updated:** 2026-04-03
+**Last Updated:** 2026-04-06

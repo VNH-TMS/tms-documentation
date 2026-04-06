@@ -21,178 +21,181 @@ For the exact task-domain state machine, assignment rules, deadline validation, 
 ---
 
 # 1. System Overview
+# Task Management System – Architecture Overview
 
-TMS is a web-based system to create, assign, and track tasks for individuals and teams with realtime collaboration.
+This document provides the high-level system overview for TMS.
 
-## Main Components
+It is intentionally conceptual. Detailed state-machine rules, technology choices, operational procedures, and implementation guidance live in the specialized architecture, lifecycle, and governance documents.
 
-- **Frontend (Client):** Next.js web app for end users (personal + team work)
-- **Frontend (Admin):** Angular web app for system administration
-- **Backend:** NestJS API (REST) + Socket.IO gateway (realtime)
-- **Database:** PostgreSQL (Supabase) for persistent data
-- **Redis:** caching + realtime presence helpers + queue backend
-- **Queue:** BullMQ for background jobs (notifications, Excel import, performance aggregation)
-- **Storage:** object storage for uploads (Excel files, attachments) (e.g., Supabase Storage or S3)
+For exact task-domain rules, see [TMS Task Domain Spec](./TMS-Task-Domain-Spec.md).
 
 ---
 
-# 2. High-Level Architecture
+# 1. Purpose
 
-## Component Interaction (Simple)
-
-```
-						(HTTPS)                         (WSS)
-[Next.js Client] --------------------> [NestJS API]
-			|                                   |  \
-			|                                   |   \--> [Socket.IO Gateway]
-			|                                   |             |
-			|                                   |             v
-[Angular Admin] ----------------------> (same backend)  (Broadcast to rooms)
-
-												 |\
-												 | \--> [Redis] (cache/session/presence)
-												 |
-												 | ----> [PostgreSQL (Supabase)]
-												 |
-												 \ ----> [BullMQ Queue] ---> [Workers]
-																					 |             |
-																					 |             \--> Notifications
-																					 \-----------------> Excel import processing
-
-Uploads (Excel / attachments) ---> [Object Storage]
-```
-
-Notes:
-- REST APIs are used for CRUD and queries.
-- Socket.IO is used for Kanban realtime updates + chat.
-- BullMQ workers run separately from the API to keep requests fast.
+This document gives readers a shared mental model of the TMS platform so they can understand how the system fits together before reading deeper references.
 
 ---
 
-# 3. Key Flows (Very Important)
+# 2. Scope
 
-The following flows show the main paths using the format:
+In scope:
 
-**User → API → DB → Response**
+- Major system areas and their responsibilities
+- High-level data and control flows
+- Trust boundaries and access paths
+- Environment separation and operational concerns
 
-## 3.1 Task Creation Flow
+Out of scope:
 
-- **User → API:** Create task request (HTTP) (e.g. `POST /tasks`) with `taskType`, `title`, optional `groupId`, optional `assigneeIds`, optional `deadline`
-- **API → DB:** validate input; create Individual Task with `executionStatus = Todo`, or create Parent Task + Sub-tasks for a Group Task
-- **DB → API:** return created Task + assignments
-- **API → Response:** return `201` + Task payload; emit realtime events to the relevant room; enqueue notification jobs if needed
-
-## 3.2 Task Assignment Flow (Leader → Staff)
-
-- **User (Leader) → API:** Assign task request (HTTP) (e.g. `POST /tasks/{taskId}/assign`) with `assigneeIds[]`
-- **API → DB:** verify Leader permission in the task’s group; add Sub-tasks for new assignees or update Sub-task ownership on re-assign
-- **DB → API:** return updated assignments
-- **API → Response:** return `200` + updated task/assignees; enqueue notification jobs; emit realtime events (e.g. `task:assigned`, `task:updated`) to the group room
-
-## 3.3 Realtime Update Flow (Drag & Drop Kanban)
-
-- **User → API:** Socket.IO event (e.g. `task:move`) with `{ taskId, toExecutionStatus, toOrderIndex }`
-- **API → DB:** validate permission + validate transition (see the task-domain spec); update Sub-task status/order in PostgreSQL
-- **DB → API:** return updated task state
-- **API → Response:** Socket.IO broadcast (e.g. `task:updated`) to all clients in the task’s group room; ack to sender
-
-(Realtime chat is the same pattern: `message:send` → insert Message → broadcast `message:new`.)
+- Code-level implementation details
+- Installation steps
+- Per-service configuration values
+- Database schema definitions
 
 ---
 
-# 4. Data Model (High-level Only)
+# 3. Platform Design Principles
 
-## Entities
+TMS is built on the following principles:
 
-- **User**: account, profile, system role
-- **Group**: team/workspace owned by a Leader
-- **Member**: links User ↔ Group and stores the group role (Leader/Staff)
-- **Task**: Individual Task or Parent Task
-- **Sub-task**: task owned by a single assignee inside a group task
-- **Message**: chat message in a group (or task chat, if enabled)
-- **Notification**: in-app notification for a user (assignment, mentions, due soon, import result)
-
-## Relationships
-
-- **Group 1 → N Member** (a group has many members)
-- **User 1 → N Member** (a user can join many groups)
-- **Group 1 → N Task** (group tasks + parent tasks)
-- **User 1 → N Task** (personal tasks)
-- **Task 1 → N Sub-task** (group task hierarchy)
-- **Group 1 → N Message**; **User 1 → N Message**
-- **User 1 → N Notification**
+- Clear separation between user experience, service orchestration, and data storage
+- Simple, explicit ownership boundaries
+- Realtime collaboration where it adds value
+- Background processing for slow or non-interactive work
+- Auditability and recoverability over convenience
 
 ---
 
-# 5. Roles & Permissions (RBAC)
+# 4. High-Level System Layers
 
-Keep this simple and enforce it in the backend (guards/policies).
+TMS is composed of five logical layers.
 
-## Admin
+## 4.1 User Access Layer
 
-Can:
-- Manage users and groups (create/disable, force role changes)
-- View and edit any group/task if required for support
-- Access system-wide analytics
+**Actors:**
+- Team members
+- Leaders
+- Administrators
 
-Cannot:
-- (No functional restrictions; admin is system-level)
+**Access channels:**
+- Web application
+- Admin interface
+- Realtime updates and notifications
 
-## Leader (per Group)
+**Key characteristics:**
+- Centralized authentication and authorization
+- No direct access to runtime infrastructure from end users
+- Different roles see different capabilities
 
-Can:
-- Create/edit/delete tasks within their group
-- Assign tasks to Staff (one or many assignees)
-- Invite/remove Staff from the group
-- View group performance tracking
-- Import tasks via Excel for their group
+## 4.2 Application Experience Layer
 
-Cannot:
-- Manually edit Parent Task state outside the domain rules
+**Responsibilities:**
+- Task creation and tracking
+- Group collaboration and approvals
+- Realtime notifications and chat
+- Administrative workflows
 
-## Staff (per Group)
+**Key characteristics:**
+- Interfaces are role-aware
+- Realtime updates are used only where they improve collaboration
+- UI state should reflect the current system state, not replace it
 
-Can:
-- View tasks in the group
-- Update **ACTIVE sub-tasks assigned to them** (status changes, comments/chat)
-- Participate in realtime chat
+## 4.3 Service Orchestration Layer
 
-Cannot:
-- Assign tasks to other users (unless explicitly allowed)
-- Modify tasks they are not assigned to
-- Manage group membership or group settings
+**Responsibilities:**
+- Validate requests and enforce business rules
+- Coordinate task, group, and notification workflows
+- Broadcast changes to connected clients
+- Trigger asynchronous work when needed
 
-## Individual User
+**Key characteristics:**
+- Business rules are enforced centrally
+- Realtime events are derived from validated actions
+- Slow work is delegated to asynchronous processing
 
-Can:
-- Create/edit/delete their **personal tasks**
-- Use Kanban workflow for personal tasks
+## 4.4 Data & Async Layer
 
-Cannot:
-- Access group tasks unless they are a member
-- Use admin functions
+**Responsibilities:**
+- Persistent storage for system records
+- Shared state for caching and coordination
+- Queue-based background work
+
+**Key characteristics:**
+- The database is the source of truth for durable data
+- Cache and queue layers support performance and scalability
+- Long-running work must not block interactive requests
+
+## 4.5 Runtime & Operations Layer
+
+**Responsibilities:**
+- Hosting and promoting environments
+- Observability and incident response
+- Backups, scaling, and recovery
+
+**Key characteristics:**
+- Environments are controlled and promoted deliberately
+- Runtime changes should be observable and traceable
+- Operational guidance lives outside the core architecture overview
 
 ---
 
-# 6. Business Rules (Important)
+# 5. End-to-End Flow
 
-These rules are enforced in the backend and should be mirrored in the UI.
-
-- **Task types:** Individual Task has only `executionStatus`; Group Task uses Parent Task + Sub-task.
-- **Status progression:** Sub-tasks cannot skip Processing. Individual Tasks use **Todo → Processing → Done**.
-- **Review flow:** Sub-task transitions to Done set `reviewStatus = Pending`; Leader approve/reject is separate.
-- **Deadlines:** if a deadline is set or updated, it must satisfy the BRD deadline rule and must not conflict with the Parent/Sub-task tree.
-- **Staff scope:** Staff cannot modify tasks they are not assigned to, and cannot touch OUT_OF_GROUP sub-tasks.
-- **Assignment authority:** only Leader (or Admin) can assign/unassign other users.
-- **Excel import:** imported tasks are created in Todo; large imports must run via queue (no long API requests).
-
-See the [Task Domain Spec](./TMS-Task-Domain-Spec.md) for exact transition and validation rules.
+1. A user interacts with the application.
+2. The application sends a request to the service layer.
+3. The service layer validates the request and applies business rules.
+4. The data layer persists the change and may enqueue follow-up work.
+5. The service layer returns the updated state to the application.
+6. Connected clients receive updates when the change affects shared state.
 
 ---
 
-# 7. Technology Decisions (Why)
+# 6. Security & Trust Boundaries
 
-- **Why Redis:** fast shared cache and shared state (sessions/presence), and it is the backend for BullMQ.
-- **Why Queue (BullMQ):** move slow work (Excel import, notifications, performance aggregation) off the request path with retries.
-- **Why WebSocket (Socket.IO):** realtime Kanban + chat updates without polling, so collaboration feels instant.
+Key trust boundaries:
+
+- Human access versus system runtime
+- Interactive requests versus background processing
+- Stable business state versus transient cache state
+
+Security controls:
+
+- Role-based access control
+- Centralized identity and permission checks
+- Restricted operational access
+- Traceable changes through Git and runtime logs
+
+---
+
+# 7. Environment Separation Model
+
+Each environment has isolated runtime resources and a clear promotion path.
+
+| Environment | Role |
+|-------------|------|
+| dev | Development baseline |
+| uat | Release candidate validation |
+| pro | Live traffic and controlled release |
+
+Promotion should preserve the same conceptual system shape while allowing configuration to vary by environment.
+
+---
+
+# 8. Intended Audience Mapping
+
+- Developers: system shape and workflow boundaries
+- Architects: design principles and layer relationships
+- Operators: runtime responsibilities and trust boundaries
+- Security and audit: access paths and control points
+
+---
+
+# 9. Related Documents
+
+- [Architecture Index](../README.md)
+- [Repository Architecture](../foundation/TMS-Repository-Architecture.md)
+- [Software Architecture Overview](../foundation/TMS-Software-Architecture-Overview.md)
+- [Technology Stack Standard](../foundation/TMS-Technology-Stack-Standard.md)
+- [Task Domain Spec](./TMS-Task-Domain-Spec.md)
 

@@ -111,7 +111,7 @@ Contributing code? Update docs too:
 - ✅ Document API endpoints
 - ✅ Add tests with examples
 
-See [architecture/foundation/TMS-Repository-Architecture.md](../../architecture/foundation/) for codebase organization.
+See [architecture/foundation/TMS-Repository-Architecture.md](../../architecture/foundation/TMS-Repository-Architecture.md) for codebase organization.
 
 ## Special Contributions
 

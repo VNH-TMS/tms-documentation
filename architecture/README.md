@@ -2,46 +2,43 @@
 title: Architecture Index
 doc-type: Navigation / Index
 status: Active
-last-updated: 2026-04-03
+last-updated: 2026-04-06
 ---
 
-# 📐 Architecture
+# Architecture
 
-This section contains system design, platform architecture, and infrastructure patterns for TMS.
+This section contains the canonical design reference for TMS.
 
-## 🏗️ Foundation Architecture
-Fundamental system design and core infrastructure decisions.
+## Foundation Architecture
 
-- **[Repository Architecture](foundation/TMS-Repository-Architecture.md)** – Folder structure, project organization, naming conventions
-- **[CI/CD Architecture](foundation/TMS-CI-CD.md)** – Deployment pipelines, build processes, automation
-- **[Technology Stack Standard](foundation/TMS-Technology-Stack-Standard.md)** – Approved technologies, versions, usage guidelines
+- [Repository Architecture](foundation/TMS-Repository-Architecture.md) - repository landscape and ownership
+- [Software Architecture Overview](foundation/TMS-Software-Architecture-Overview.md) - approved patterns and principles
+- [Technology Stack Standard](foundation/TMS-Technology-Stack-Standard.md) - approved technologies and versions
+- [CI/CD Architecture](foundation/TMS-CI-CD.md) - build and deployment flow
 
-## 🖥️ Platform Architecture
-Detailed system design and platform components.
+## Platform Architecture
 
-- **[Architecture Overview (Minimal)](platform/README.md)** – System overview, key flows, RBAC, business rules
-- **[Software Architecture Overview](../TMS-Software-Architecture-Overview.md)** – Layers, components, patterns
-- **[Database Design](../TMS-Database-Design-Migration.md)** – Schema, migrations, query patterns
-- **[Task Domain Spec](./platform/TMS-Task-Domain-Spec.md)** – State machine, assignment, deadline, KPI, notification, concurrency
-- **[API Specifications](platform/TMS-API-Specifications.md)** – Endpoint design, request/response formats
+- [Platform Index](platform/README.md) - system overview and major relationships
+- [Platform Big Picture](platform/TMS-Platform-Big-Picture.md) - end-to-end conceptual architecture
+- [Database Design](platform/TMS-Database-Design-Migration.md) - schema and migration rules
+- [Task Domain Spec](platform/TMS-Task-Domain-Spec.md) - state machine and task rules
 
-## 🔄 Environment Model
+## Environment Model
 
-TMS is designed and governed across three controlled environments.
+TMS uses three controlled environments.
 
-| Environment | Role in the architecture |
-|-------------|--------------------------|
-| **dev** | Development baseline for implementation and review |
-| **uat** | Release candidate validation and business acceptance |
-| **pro** | Pro baseline for live traffic and controlled releases |
+| Environment | Role |
+|-------------|------|
+| dev | Development baseline |
+| uat | Release candidate validation |
+| pro | Live traffic and controlled release |
 
-See [governance/policies/TMS-Environment-Promotion.md](../governance/policies/TMS-Environment-Promotion.md) for promotion rules.
+Promotion rules are defined in [governance/policies/TMS-Environment-Promotion.md](../governance/policies/TMS-Environment-Promotion.md).
 
-## 📋 Related Documents
-- See [TMS-Platform-Big-Picture.md](../TMS-Platform-Big-Picture.md) for 10,000-foot overview
-- See [TMS-Task-Domain-Spec.md](./platform/TMS-Task-Domain-Spec.md) for the canonical task workflow rules
-- See [governance/policies/](../governance/policies/) for architecture review procedures
+## Related Documents
 
----
+- [Documentation Hub](../README.md)
+- [Lifecycle Index](../lifecycle/README.md)
+- [Governance Index](../governance/README.md)
 
-**Last Updated:** 2026-04-03
+**Last Updated:** 2026-04-06

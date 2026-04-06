@@ -25,8 +25,8 @@ Guides for implementing change in the dev baseline and preparing it for promotio
 |-------|---------|
 | [Branching Strategy](../../governance/policies/TMS-Branching-Strategy.md) | Isolate work and keep changes reviewable |
 | [Contribution Guidelines](../../governance/policies/TMS-Contribution-Guidelines.md) | PR flow, review, and quality gates |
-| [Database Design & Migration](../../TMS-Database-Design-Migration.md) | Safe schema change rules |
-| [Software Architecture Overview](../../TMS-Software-Architecture-Overview.md) | Module boundaries and test expectations |
+| [Database Design & Migration](../../architecture/platform/TMS-Database-Design-Migration.md) | Safe schema change rules |
+| [Software Architecture Overview](../../architecture/foundation/TMS-Software-Architecture-Overview.md) | Module boundaries and test expectations |
 
 ## Troubleshooting
 

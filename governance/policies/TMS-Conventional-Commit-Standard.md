@@ -128,7 +128,7 @@ Avoid mixing unrelated work in one commit when possible.
 
 - [TMS-Branching-Strategy.md](TMS-Branching-Strategy.md)
 - [TMS-Contribution-Guidelines.md](TMS-Contribution-Guidelines.md)
-- [TMS-Repository-Architecture.md](../../TMS-Repository-Architecture.md)
+- [TMS-Repository-Architecture.md](../../architecture/foundation/TMS-Repository-Architecture.md)
 
 ---
 

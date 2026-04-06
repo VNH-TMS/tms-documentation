@@ -1,160 +1,83 @@
 ---
-title: START HERE – TMS Documentation Reading Guide
+title: START HERE - TMS Documentation Reading Guide
 doc-type: Documentation Guide
 author: TMS Architecture Team
 status: Active
-version: 1.0
-last-updated: 2026-04-03
-classification: Internal – Canonical Entry Point
+version: 2.0
+last-updated: 2026-04-06
+classification: Internal - Canonical Entry Point
 ---
 
-# START HERE – TMS Documentation Reading Guide
+# START HERE - TMS Documentation Reading Guide
 
-**Project:** TMS (Task Management System)  
-**Audience:** All team members across development, QA, operations, and architecture
+This repository is not meant to be read top-to-bottom.
 
-This repository is a standards reference. It explains structure, ownership, environment boundaries, and release rules. It does not teach system bootstrapping end to end.
+Documents are organized by role, domain, and lifecycle responsibility. This guide tells you which documents to read and in what order.
 
----
+## 1. Canonical Reading Path
 
-## 1. How to Use This Document
+1. [TMS Documentation Hub](./README.md)
+2. [Enterprise Overview](./learning/overview/TMS-Enterprise-Overview.md)
+3. [Glossary](./knowledge/glossary/TMS-Glossary.md)
+4. [Architecture Index](./architecture/README.md)
+5. [Repository Architecture](./architecture/foundation/TMS-Repository-Architecture.md)
+6. [Task Domain Spec](./architecture/platform/TMS-Task-Domain-Spec.md)
+7. [Lifecycle Index](./lifecycle/README.md)
+8. [Governance Index](./governance/README.md)
 
-Read this repository in the following order:
+## 2. Reading Levels
 
-1. Read the reading levels in [Section 2](#2-reading-level-labels)
-2. Read the environment model in [Section 3](#3-environment-model-dev--uat--pro)
-3. Follow the canonical path in [Section 4](#4-canonical-reading-path)
-4. Open the role path that matches your work in [Section 5](#5-quick-navigation-by-role)
+- Level 1: Business and product context
+- Level 2: Technical architecture and implementation rules
+- Level 3: Deep system design, lifecycle control, and operational rules
+- Level 4: Complex edge cases and specialized reference material
 
----
+## 3. Role Paths
 
-## 2. Reading Level Labels
+### Developers
 
-This documentation uses reading difficulty levels:
+1. [Enterprise Overview](./learning/overview/TMS-Enterprise-Overview.md)
+2. [Repository Architecture](./architecture/foundation/TMS-Repository-Architecture.md)
+3. [Task Domain Spec](./architecture/platform/TMS-Task-Domain-Spec.md)
+4. [Developer Guides](./guides/developer/README.md)
 
-- 🟢 **Level 1 (Beginner)** – High-level business and product context
-- 🔵 **Level 2 (Intermediate)** – Technical architecture and implementation rules
-- 🟠 **Level 3 (Advanced)** – Deep system design, operational control, and optimizations
-- 🔴 **Level 4 (Expert)** – Complex edge cases, internals, research documents
+### DevOps and Operators
 
----
+1. [Lifecycle Index](./lifecycle/README.md)
+2. [Platform Lifecycle](./lifecycle/platform/README.md)
+3. [Operations & Runbooks](./lifecycle/operations/README.md)
+4. [CI/CD Architecture](./architecture/foundation/TMS-CI-CD.md)
+5. [Operator Guides](./guides/operator/README.md)
 
-## 3. Environment Model: dev / uat / pro
+### Architects and Tech Leads
 
-| Environment | Purpose | Typical Work |
-|-------------|---------|--------------|
-| **dev** | Build and validate change | Feature work, code review, local verification |
-| **uat** | Validate a release candidate | Business testing, regression checks, sign-off |
-| **pro** | Serve live users | Controlled releases, monitoring, incident response |
+1. [Platform Big Picture](./architecture/platform/TMS-Platform-Big-Picture.md)
+2. [Software Architecture Overview](./architecture/foundation/TMS-Software-Architecture-Overview.md)
+3. [Technology Stack Standard](./architecture/foundation/TMS-Technology-Stack-Standard.md)
+4. [Task Domain Spec](./architecture/platform/TMS-Task-Domain-Spec.md)
+5. [Database Design](./architecture/platform/TMS-Database-Design-Migration.md)
 
-Rules:
-- dev is where work is created
-- uat is where work is validated
-- pro is where approved work is released
+## 4. What To Read First
 
-The governing policy is [governance/policies/TMS-Environment-Promotion.md](governance/policies/TMS-Environment-Promotion.md).
+- Start with the documentation hub if you want the shortest path.
+- Open the repository architecture doc if you want to understand the repo landscape.
+- Open the platform big picture if you want the system shape and the major components.
 
----
+## 5. Repository Map
 
-## 4. Canonical Reading Path
+TMS is organized as four separate repositories:
 
-Complete this path first if you are new to the repository:
+| Repository | Role |
+|------------|------|
+| `tms-documentation` | Docs-only repository for architecture, governance, lifecycle, and guides |
+| `tms-backend` | Backend API, business logic, and background processing |
+| `tms-client` | Main end-user application |
+| `tms-admin` | Administration and support console |
 
-1. 🟢 [TMS Enterprise Overview](learning/overview/TMS-Enterprise-Overview.md)
-2. 🟢 [TMS Glossary](knowledge/glossary/TMS-Glossary.md)
-3. 🟢 [Environment Promotion Standard](governance/policies/TMS-Environment-Promotion.md)
-4. 🔵 [Architecture Index](architecture/README.md)
-5. 🔵 [Governance Index](governance/README.md)
-6. 🔵 [Lifecycle Index](lifecycle/README.md)
-7. 🔵 [TMS Task Domain Spec](architecture/platform/TMS-Task-Domain-Spec.md)
+## 6. Quick Answers
 
----
+- Where is the repository landscape documented? [Repository Architecture](./architecture/foundation/TMS-Repository-Architecture.md)
+- Where is the platform overview? [Platform Big Picture](./architecture/platform/TMS-Platform-Big-Picture.md)
+- Where are the environment rules? [Environment Promotion Standard](./governance/policies/TMS-Environment-Promotion.md)
 
-## 5. Quick Navigation by Role
-
-### 👨‍💻 For Developers
-
-**Goal:** Build features inside the dev baseline and prepare them for promotion.
-
-**Reading Path:**
-1. 🟢 [TMS Enterprise Overview](learning/overview/TMS-Enterprise-Overview.md)
-2. 🟢 [Glossary](knowledge/glossary/TMS-Glossary.md)
-3. 🟢 [Environment Promotion Standard](governance/policies/TMS-Environment-Promotion.md)
-4. 🔵 [TMS Software Architecture](TMS-Software-Architecture-Overview.md)
-5. 🔵 [TMS Task Domain Spec](architecture/platform/TMS-Task-Domain-Spec.md)
-6. 🔵 [Developer Guides](guides/developer/README.md)
-7. 🔵 [Repository Architecture](TMS-Repository-Architecture.md)
-
-**After Reading:**
-- Review [governance/](governance/) for contribution and branching rules
-- Review [architecture/](architecture/) for where code and modules belong
-
-### 🔧 For DevOps / Infrastructure Engineers
-
-**Goal:** Control environment promotion, release gates, and runtime governance.
-
-**Reading Path:**
-1. 🟢 [TMS Enterprise Overview](learning/overview/TMS-Enterprise-Overview.md)
-2. 🟢 [Environment Promotion Standard](governance/policies/TMS-Environment-Promotion.md)
-3. 🔵 [Lifecycle & Operations](lifecycle/README.md)
-4. 🔵 [Operator Guides](guides/operator/README.md)
-5. 🔵 [Deployment CI/CD](TMS-Deployment-CI-CD.md)
-
-**After Reading:**
-- Review [governance/](governance/) for release and change-control rules
-- Review [TMS-Troubleshooting-Monitoring.md](TMS-Troubleshooting-Monitoring.md) for control and incident context
-
-### 👔 For Architects / Tech Leads
-
-**Goal:** Define the application structure, set technical standards, and approve the target state.
-
-**Reading Path:**
-1. 🟢 [TMS Enterprise Overview](learning/overview/TMS-Enterprise-Overview.md)
-2. 🔵 [TMS Platform Big Picture](TMS-Platform-Big-Picture.md)
-3. 🔵 [Software Architecture](TMS-Software-Architecture-Overview.md)
-4. 🔵 [Technology Stack Standard](TMS-Technology-Stack-Standard.md)
-5. 🟠 [Knowledge Strategy](knowledge/strategy/README.md)
-6. 🟠 [Governance Policies](governance/policies/README.md)
-
-### 🎯 For Product / Business Readers
-
-**Goal:** Understand the system at a planning and structure level.
-
-**Reading Path:**
-1. 🟢 [TMS Enterprise Overview](learning/overview/TMS-Enterprise-Overview.md)
-2. 🟢 [FAQ](learning/faq/README.md)
-3. 🟢 [TMS Platform Big Picture](TMS-Platform-Big-Picture.md)
-4. 🟠 [Environment Promotion Standard](governance/policies/TMS-Environment-Promotion.md)
-
----
-
-## 6. Frequently Asked Questions
-
-**Q: Where do I understand the application structure?**  
-A: Start with [TMS-Platform-Big-Picture.md](TMS-Platform-Big-Picture.md) and [architecture/README.md](architecture/README.md)
-
-**Q: Where are the environment rules?**  
-A: See [governance/policies/TMS-Environment-Promotion.md](governance/policies/TMS-Environment-Promotion.md)
-
-**Q: Where do I contribute code?**  
-A: Follow [governance/policies/](governance/policies/) and [guides/developer/](guides/developer/)
-
-**Q: Where do I learn release and runtime control?**  
-A: See [lifecycle/](lifecycle/) and [guides/operator/](guides/operator/)
-
-**Q: My pro system is down. What do I do?**  
-A: Use [TMS-Troubleshooting-Monitoring.md](TMS-Troubleshooting-Monitoring.md)
-
----
-
-## 7. Where to Start Next
-
-1. Read the environment policy
-2. Read your role path
-3. Use the detailed guides only when you are performing a specific task
-
----
-
-**Document Maintained By:** TMS Architecture Team  
-**Last Updated:** 2026-04-03  
-**Status:** Active & Evergreen
+**Last Updated:** 2026-04-06
