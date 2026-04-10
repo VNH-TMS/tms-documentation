@@ -177,9 +177,177 @@ const taskVersionConflicts = new Counter({
 
 ---
 
-# 3. Troubleshooting Flowcharts
+# 3. Keycloak Authentication Troubleshooting
 
-## 3.1 "API Slow" Flowchart
+## 3.0 Keycloak Health Check
+
+### Quick Health Check
+
+```bash
+# Check Keycloak is running
+curl http://keycloak:8080/auth/realms/master
+# Expected: 200 OK with JSON
+
+# Check PostgreSQL connection
+docker-compose logs postgres | grep "ready to accept"
+
+# Check admin console accessible
+curl -I http://keycloak:8080/admin
+# Expected: 302 or 200
+```
+
+### Common Keycloak Issues
+
+| Issue | Symptom | Solution |
+|-------|---------|----------|
+| **Keycloak down** | 502 errors; can't login | Check `docker-compose logs keycloak` |
+| **DB connection failed** | "FATAL: remaining connection slots..." | Increase max_connections in PostgreSQL |
+| **Token invalid** | "Invalid token issuer" | Verify KEYCLOAK_REALM matches |
+| **Client secret wrong** | "Invalid client secret" | Copy exact secret from Keycloak admin console |
+| **JWKS endpoint not found** | 404 on `/certs` endpoint | Check KEYCLOAK_AUTH_SERVER_URL |
+| **Role not working** | User has role but access denied | Verify role assigned in Keycloak console → User → Role Mappings |
+
+## 3.1 "User Can't Login" Flowchart (Keycloak)
+
+```
+User reports login failure
+    ↓
+Check: User exists in Keycloak?
+  Go to: Keycloak Admin Console → Realm tms → Users
+    ├─ User not found → Create user
+    └─ User exists → Check password
+
+Check: User password correct?
+  → Look for: User → Credentials → Set/Reset Password
+    ├─ Just created? → Must set password
+    └─ Forgot password? → Admin can reset
+
+Check: User has role?
+  → User → Role Mappings → Check for:
+      - tms-admin (if admin)
+      - tms-leader (if group leader)
+      - tms-staff (if staff)
+      - tms-user (minimum role)
+    ├─ No roles assigned → Assign appropriate role
+    └─ Roles assigned → Continue
+
+Check: Frontend sending correct client?
+  Browser Console: Check Keycloak redirect URL
+    ├─ Shows "tms-frontend" client → Correct
+    └─ Wrong client or error → Check .env
+
+Check: Auth server responding?
+  curl http://keycloak:8080/auth/realms/tms
+    ├─ 200 with JSON → Server OK
+    ├─ 404 → Realm doesn't exist
+    └─ Connection refused → Keycloak down
+```
+
+## 3.2 "Token Validation Error" Flowchart (Backend)
+
+```
+Backend logs: "Token validation failed"
+    ↓
+Check: Is token present?
+  Authorization header: "Bearer <token>"
+    ├─ Missing "Bearer" prefix → Frontend must send "Bearer <token>"
+    └─ Token malformed → Check token generation
+
+Check: Token not expired?
+  Decode token online (jwt.io - be careful with secrets):
+    ├─ exp field valid? → Token fresh
+    └─ exp in past? → Token expired, refresh required
+
+Check: Token from correct realm?
+  Decode and check "iss" (issuer):
+    Expected: "http://keycloak:8080/auth/realms/tms"
+    ├─ Matches? → Continue
+    └─ Different realm? → User authenticated to wrong realm
+
+Check: JWKS endpoint accessible?
+  wget http://keycloak:8080/auth/realms/tms/protocol/openid-connect/certs
+    ├─ 200 with JSON → OK
+    ├─ 404 → Realm doesn't exist
+    └─ Connection refused → Keycloak down
+
+Check: Client secret matches?
+  In Keycloak: Realm → Client (tms-backend) → Credentials → Copy Secret
+  Verify matches KEYCLOAK_CLIENT_SECRET in .env
+    ├─ Matches → Continue
+    └─ Different → Update .env and restart
+```
+
+## 3.3 "Access Denied / Role Not Working" Flowchart
+
+```
+User authenticated but can't access resource
+    ↓
+Check: Required role in endpoint?
+  Example: @Roles('tms-admin', 'tms-leader')
+    └─ Continue to role verification
+
+Check: User has role?
+  Keycloak Admin → Users → Select user → Role Mappings:
+    ├─ Client Role: Look under "tms-backend"
+    ├─ Realm Role: Look in "Recommended Realm-Level Roles"
+    └─ Should see required role listed
+
+Check: Token includes role?
+  Backend logs or decode token:
+    {
+      "realm_access": {
+        "roles": ["tms-admin", "default-roles-tms"]
+      },
+      "resource_access": {
+        "tms-backend": {
+          "roles": ["tms-admin"]
+        }
+      }
+    }
+    ├─ Role in "realm_access.roles"? → Realm role
+    ├─ Role in "resource_access.tms-backend.roles"? → Client role
+    └─ Role not in token? → Token generated before role assignment
+
+Solution:
+  1. Clear browser storage: localStorage.removeItem('access_token')
+  2. Logout and login again
+  3. Request new token
+```
+
+## 3.4 "CORS Error on Login" Flowchart
+
+```
+Browser console: CORS error when calling Keycloak
+    ↓
+Check: Keycloak client has correct redirect URIs?
+  Keycloak Admin → Client (tms-frontend) → Settings:
+    ├─ Web Origins: http://localhost:5173 (or domain)
+    ├─ Valid Redirect URIs: http://localhost:5173/* 
+    └─ Save changes
+
+Check: Frontend using correct client ID?
+  .env file: REACT_APP_KEYCLOAK_CLIENT_ID=tms-frontend
+    ├─ Correct → Update and refresh
+    └─ Wrong → Fix and redeploy
+
+Check: Frontend using correct realm?
+  .env: REACT_APP_KEYCLOAK_REALM=tms
+    ├─ Correct → Continue
+    └─ Wrong → Fix and redeploy
+
+Check: Keycloak headers allowing CORS?
+  Keycloak Admin → Realm Settings → Security:
+    ├─ Check headers in response
+    └─ Update browser CORS policy if needed
+```
+
+---
+
+# 4. Troubleshooting Flowcharts (Legacy - JWT)
+
+### Note: These sections apply if using JWT authentication. For Keycloak, refer to Section 3 above.
+
+## 4.1 "API Slow" Flowchart
 
 ```
 User reports slowness

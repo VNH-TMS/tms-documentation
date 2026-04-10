@@ -43,11 +43,13 @@ Documents are organized by role, domain, and lifecycle responsibility. This guid
 
 ### DevOps and Operators
 
-1. [Lifecycle Index](./lifecycle/README.md)
-2. [Platform Lifecycle](./lifecycle/platform/README.md)
-3. [Operations & Runbooks](./lifecycle/operations/README.md)
-4. [CI/CD Architecture](./architecture/foundation/TMS-CI-CD.md)
-5. [Operator Guides](./guides/operator/README.md)
+1. [CI/CD Complete Setup Guide](./guides/CI-CD-COMPLETE-SETUP.md) ⭐ **START HERE FOR DEPLOYMENT**
+2. [Cloudflare Tunnel Deployment Guide](./guides/DEPLOYMENT-CLOUDFLARE-GUIDE.md)
+3. [Deployment Reference & Monitoring](./knowledge/DEPLOYMENT-REFERENCE.md)
+4. [Lifecycle Index](./lifecycle/README.md)
+5. [Operations & Runbooks](./lifecycle/operations/README.md)
+6. [CI/CD Architecture](./architecture/foundation/TMS-CI-CD.md)
+7. [Operator Guides](./guides/operator/README.md)
 
 ### Architects and Tech Leads
 
@@ -79,5 +81,8 @@ TMS is organized as four separate repositories:
 - Where is the repository landscape documented? [Repository Architecture](./architecture/foundation/TMS-Repository-Architecture.md)
 - Where is the platform overview? [Platform Big Picture](./architecture/platform/TMS-Platform-Big-Picture.md)
 - Where are the environment rules? [Environment Promotion Standard](./governance/policies/TMS-Environment-Promotion.md)
+- How do I set up CI/CD deployment? [CI/CD Complete Setup Guide](./guides/CI-CD-COMPLETE-SETUP.md)
+- How do I configure Cloudflare Tunnel? [Cloudflare Tunnel Deployment Guide](./guides/DEPLOYMENT-CLOUDFLARE-GUIDE.md)
+- What services are running in production? [Deployment Reference](./knowledge/DEPLOYMENT-REFERENCE.md)
 
 **Last Updated:** 2026-04-06

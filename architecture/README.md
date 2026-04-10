@@ -23,6 +23,12 @@ This section contains the canonical design reference for TMS.
 - [Database Design](platform/TMS-Database-Design-Migration.md) - schema and migration rules
 - [Task Domain Spec](platform/TMS-Task-Domain-Spec.md) - state machine and task rules
 
+## Operations Architecture
+
+- [Operations Architecture](operations/TMS-Operations-Architecture.md) - monitoring, maintenance, incident handling design
+
+(For implementation details and runbooks, see [Lifecycle > Operations](../lifecycle/operations/))
+
 ## Environment Model
 
 TMS uses three controlled environments.

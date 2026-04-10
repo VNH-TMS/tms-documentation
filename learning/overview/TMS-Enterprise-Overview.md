@@ -74,7 +74,7 @@ Task Management System (TMS) is a comprehensive platform for:
 | Database | PostgreSQL | Reliable, ACID transactions, great for complex queries |
 | Cache | Redis | Fast in-memory caching, session management |
 | Queue | BullMQ | Async job processing |
-| Auth | JWT | Stateless, scalable authentication |
+| Auth | Keycloak | Centralized identity provider with RBAC, SSO support |
 
 ## 📌 Canonical Domain Reference
 

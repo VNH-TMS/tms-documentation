@@ -9,6 +9,14 @@ last-updated: 2026-04-03
 
 Daily operations, monitoring, incident response, and runbooks for running TMS.
 
+## Architecture & Design
+
+**For operational architecture and design principles, see:**
+- [Architecture > Operations](../../architecture/operations/README.md) - high-level operational architecture
+- [TMS Operations Architecture](../../architecture/operations/TMS-Operations-Architecture.md) - monitoring, maintenance, and incident handling design
+
+---
+
 ## Daily Operations
 
 | Document | Purpose |
