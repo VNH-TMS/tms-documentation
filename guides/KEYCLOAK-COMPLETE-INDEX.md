@@ -89,7 +89,8 @@ Reference: Phase 5 in [KEYCLOAK-IMPLEMENTATION-GUIDE.md](../../KEYCLOAK-IMPLEMEN
 4. Configure Cloudflare Tunnel (optional)
 5. Monitor health continuously
 
----
+---DOCKER_USERNAME haivinh9051
+DOCKER_PASSWORD dckr_pat_OfQjEne3lGxxEsJ2hJ_0C5CeVQw
 
 ## 🔑 Keycloak Configuration Details
 
@@ -187,13 +188,13 @@ Reference: Phase 5 in [KEYCLOAK-IMPLEMENTATION-GUIDE.md](../../KEYCLOAK-IMPLEMEN
 - [ ] Add authorization guards for group owner/staff
 
 ### Week 3: Frontend
-- [ ] Implement Keycloak login for all 3 apps
+- [ ] Implement Keycloak login for both frontend apps (tms-admin & tms-client)
 - [ ] Create task management UI
 - [ ] Implement group management UI
 - [ ] Add approval/rejection UI for leaders
 
 ### Week 4: E2E Testing & Hardening
-- [ ] Test login flows for all 3 apps
+- [ ] Test login flows for both frontend apps (tms-admin & tms-client)
 - [ ] Test group creation/membership
 - [ ] Test approval workflow (submit → approve/reject)
 - [ ] Test staff leaving group (unassigned pool)

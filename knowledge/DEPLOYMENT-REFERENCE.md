@@ -59,7 +59,7 @@ Cloudflare Edge
     ↓
 Docker Containers (localhost only = 127.0.0.1)
     ├─ 127.0.0.1:3001 (Backend API)
-    ├─ 127.0.0.1:8080 (Admin Nginx)
+    ├─ 127.0.0.1:4173 (Admin Portal)
     ├─ 127.0.0.1:3000 (Client Next.js)
     └─ [Internal] (Watchtower monitoring)
 ```
@@ -97,7 +97,7 @@ watchtower          Up
 | Service | Image | Port | Role |
 |---------|-------|------|------|
 | **tms-backend-prod** | haivinh9051/tms-backend:develop | 127.0.0.1:3001 | NestJS API Server |
-| **tms-admin-prod** | haivinh9051/tms-admin:develop | 127.0.0.1:8080 | Angular Admin UI (via Nginx) |
+| **tms-admin-prod** | haivinh9051/tms-admin:develop | 127.0.0.1:4173 | Angular Admin UI (via Nginx) |
 | **tms-client-prod** | haivinh9051/tms-client:develop | 127.0.0.1:3000 | Next.js Frontend |
 | **watchtower** | containrrr/watchtower | Internal | Auto-update monitor (checks every 5 min) |
 
@@ -162,7 +162,7 @@ Result: Automatic deployment! 🎉
 ### Phase 5: Live on Production
 ```
 URL: https://admin.clound.io.vn
-User hits link → Cloudflare forwards to 127.0.0.1:8080
+User hits link → Cloudflare forwards to 127.0.0.1:4173
 → New container serving updated code
 Status: ✅ LIVE
 ```
@@ -290,7 +290,7 @@ Time    Event
 | Domain | Route | Local Service | Port |
 |--------|-------|---------------|------|
 | api.clound.io.vn | /api/* | tms-backend | 127.0.0.1:3001 |
-| admin.clound.io.vn | / | tms-admin (Nginx) | 127.0.0.1:8080 |
+| admin.clound.io.vn | / | tms-admin (Nginx) | 127.0.0.1:4173 |
 | app.clound.io.vn | / | tms-client | 127.0.0.1:3000 |
 | clound.io.vn | / | tms-client | 127.0.0.1:3000 |
 
@@ -366,7 +366,7 @@ sudo systemctl status cloudflared-tunnel | grep Active
 echo ""
 echo "=== Local Service Ports ==="
 curl -s http://127.0.0.1:3001/api/health || echo "Backend: DOWN"
-curl -s http://127.0.0.1:8080 > /dev/null && echo "Admin: UP"
+curl -s http://127.0.0.1:4173 > /dev/null && echo "Admin: UP"
 curl -s http://127.0.0.1:3000 > /dev/null && echo "Client: UP"
 
 echo ""
@@ -525,7 +525,7 @@ Server: 192.168.21.129
 - [ ] All 4 Docker containers in `docker-compose ps` show UP
 - [ ] Cloudflare Tunnel status: ACTIVE
 - [ ] `curl http://127.0.0.1:3001` responds (Backend)
-- [ ] `curl http://127.0.0.1:8080` responds (Admin)
+- [ ] `curl http://127.0.0.1:4173` responds (Admin)
 - [ ] `curl http://127.0.0.1:3000` responds (Client)
 - [ ] `https://admin.clound.io.vn` loads in browser
 - [ ] `https://api.clound.io.vn/api/health` returns 200

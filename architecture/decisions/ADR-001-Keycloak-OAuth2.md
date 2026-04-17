@@ -24,15 +24,14 @@ classification: Internal – Architecture
 
 ## 2. Context & Problem
 
-The TMS system needed authentication for 3 separate applications:
-- **tms-backend**: NestJS API server
-- **tms-admin**: Angular admin panel (separate deployment)
-- **tms-client**: Next.js customer app (separate deployment)
+The TMS system needed authentication for 2 separate applications:
+- **tms-admin**: Angular admin panel (separate deployment) - admin.clound.io.vn
+- **tms-client**: Next.js customer app (separate deployment) - app.clound.io.vn
 
 ### Challenge
-- All 3 apps needed shared user authentication
-- All 3 apps have different tech stacks (NestJS, Angular, Next.js)
-- Users should be able to login once → access all 3 apps
+- Both apps needed shared user authentication
+- Both apps have different tech stacks (Angular, Next.js)
+- Users should be able to login once → access both apps
 - Need to manage roles (tms-admin, tms-user, tms-operator)
 - Need to revoke access instantly across all apps
 - Need audit trail of logins/logouts
@@ -54,7 +53,7 @@ Cons:
 ❌ Must handle password reset/recovery (non-trivial)
 ❌ No audit trail (who logged in when?)
 ❌ Token revocation doesn't work well with JWTs
-❌ Single logout across 3 apps = very complex
+❌ Single logout across 2 frontend apps = very complex
 ```
 
 **Option B: Keycloak OAuth2 (Managed Service)**
@@ -127,23 +126,20 @@ Keycloak:
 ```
 
 ### 3. **Multi-App Complexity**
-Three separate apps need to share auth:
+Two separate apps need to share auth:
 
 Custom JWT:
 ```
-Frontend A:
+Frontend A (tms-client):
 ├─ Stores JWT in localStorage
 ├─ Must refresh token every 5 minutes
 ├─ Token expires? User logged out
 
-Frontend B:
+Frontend B (tms-admin):
 ├─ Stores JWT in localStorage
 ├─ Must refresh token every 5 minutes
 ├─ But what if Frontend A already refreshed?
 ├─ Sync issue: tokens out of sync
-
-Frontend C:
-├─ Same problem repeated
 
 Backend:
 ├─ Must validate JWT signature
@@ -154,14 +150,14 @@ Backend:
 
 Keycloak:
 ```
-All frontends:
+Both frontends (tms-client & tms-admin):
 ├─ Ask Keycloak for token once
 ├─ Keycloak says: "Token valid until 10:47 AM"
-├─ All frontends use same expiry
-├─ All frontends auto-refresh from Keycloak
+├─ Both frontends use same expiry
+├─ Both frontends auto-refresh from Keycloak
 ├─ No sync issues
 
-Backend:
+Backend (tms-backend):
 ├─ Caches JWKS (public keys)
 ├─ Validates locally (no DB query needed!)
 ├─ Checks if revoked? Keycloak handles it
@@ -220,37 +216,39 @@ Custom JWT would require rewriting all of this.
 
 ### Architecture
 ```
-┌─────────────┐      ┌──────────────┐      ┌──────────┐
-│ Frontend A  │      │  Frontend B  │      │Frontend C│
-│ (tms-client)│      │ (tms-admin)  │      │  (app)   │
-└──────┬──────┘      └──────┬───────┘      └─────┬────┘
-       │                    │                    │
-       └────────────────────┼────────────────────┘
-                            │
-                    ┌───────▼────────┐
-                    │  Keycloak      │
-                    │  (OAuth2)      │
-                    │  Port: 8081    │
-                    └───────┬────────┘
-                            │
-                            │ Issues tokens
-                            │
-       ┌────────────────────┼────────────────────┐
-       │                    │                    │
-       ▼                    ▼                    ▼
-  ┌─────────┐         ┌──────────┐       ┌────────────┐
-  │Backend  │         │Backend   │       │  Backend   │
-  │API      │         │  Admin   │       │  Services  │
-  │Validates│         │Validates │       │ Validates  │
-  │token    │         │token     │       │ token      │
-  └─────────┘         └──────────┘       └────────────┘
+┌─────────────────────┐      ┌──────────────────────┐
+│  Frontend A         │      │  Frontend B          │
+│  (tms-client)       │      │  (tms-admin)         │
+│  app.clound.io.vn   │      │  admin.clound.io.vn  │
+└──────────┬──────────┘      └──────────┬───────────┘
+           │                           │
+           └───────────────┬───────────┘
+                           │
+                  ┌────────▼─────────┐
+                  │  Keycloak        │
+                  │  (OAuth2)        │
+                  │  Port: 8081      │
+                  └────────┬─────────┘
+                           │
+                           │ Issues tokens
+                           │
+                    ┌──────▼───────┐
+                    │              │
+                    ▼              ▼
+              ┌──────────┐   ┌───────────┐
+              │Backend   │   │ Backend   │
+              │API       │   │  Services │
+              │Validates │   │ Validates │
+              │token     │   │ token     │
+              │(NestJS)  │   │           │
+              └──────────┘   └───────────┘
 ```
 
 ### Configuration
 - **Provider:** Keycloak 20+
 - **Realm:** tms
-- **Client Applications:** 3 (tms-client, tms-admin, tms-backend)
-- **Auth Flow:** Authorization Code + PKCE (for frontend), Client Credentials (for backend services)
+- **Client Applications:** 2 Frontend + 1 Backend (tms-client, tms-admin, tms-backend)
+- **Auth Flow:** Authorization Code + PKCE (for frontends), Client Credentials (for backend services)
 - **Token Expiry:** 15 minutes (access), 7 days (refresh)
 
 ---
@@ -258,7 +256,7 @@ Custom JWT would require rewriting all of this.
 ## 5. Consequences
 
 ### Positive ✅
-- Single logout across all 3 apps (best security)
+- Single logout across all apps (best security)
 - Easy role management (no database queries)
 - Instant access revocation (one source of truth)
 - Audit logs for compliance
@@ -268,7 +266,7 @@ Custom JWT would require rewriting all of this.
 ### Negative ❌
 - Team must learn OAuth2 concepts
 - Must run Keycloak server 24/7 (availability dependency)
-- If Keycloak down, users can't login
+- If Keycloak down, users can't login to either app
 - Admin needs to manage Keycloak (maintenance burden)
 
 ### Mitigations for Negatives
@@ -340,7 +338,7 @@ Admin burden?
 
 How will we know this decision was right?
 
-- ✅ Users can login once → access all 3 apps
+- ✅ Users can login once → access both apps (client + admin)
 - ✅ Single logout works (logout in admin → also logged out of client)
 - ✅ User roles manageable via admin console
 - ✅ Token revocation takes < 1 second

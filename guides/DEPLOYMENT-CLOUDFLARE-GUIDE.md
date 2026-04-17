@@ -136,7 +136,7 @@ ingress:
     service: http://127.0.0.1:3000
     
   - hostname: admin.clound.io.vn
-    service: http://127.0.0.1:8080
+    service: http://127.0.0.1:4173
     
   - hostname: clound.io.vn
     service: http://127.0.0.1:3000
@@ -236,7 +236,7 @@ services:
 
   tms-admin:
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:4173:4173"
 
   tms-client:
     ports:
@@ -343,7 +343,7 @@ sudo systemctl status cloudflared-tunnel
 **Problem:** Cloudflare can't route to service
 
 **Check:**
-1. Is local port listening? `lsof -i :8080`
+1. Is local port listening? `lsof -i :4173`
 2. Is config.yml correct? `cat ~/.cloudflared/config.yml`
 3. Is DNS record created? Cloudflare Dashboard → DNS
 4. Is service in ingress rule? `hostname: xxx.clound.io.vn`

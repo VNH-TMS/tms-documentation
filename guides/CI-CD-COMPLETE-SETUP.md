@@ -336,7 +336,7 @@ services:
     image: docker.io/haivinh9051/tms-admin:develop
     container_name: tms-admin-prod
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:4173:4173"
     user: "root"
     tmpfs:
       - /var/cache/nginx
@@ -403,7 +403,7 @@ ingress:
     service: http://localhost:3000
 
   - hostname: admin.clound.io.vn
-    service: http://localhost:8080
+    service: http://localhost:4173
 
   - service: http_status:404
 EOF
@@ -513,7 +513,7 @@ Timeline:
 # Test locally in container
 ssh haivinh557@192.168.21.129
 
-curl http://127.0.0.1:8080
+curl http://127.0.0.1:4173
 
 # Test via Cloudflare Tunnel (public)
 curl https://admin.clound.io.vn
@@ -551,7 +551,7 @@ cd TMS-BACKEND && npm run start
 docker build -t haivinh9051/tms-admin:develop ./TMS-ADMIN
 
 # Test locally
-docker run -p 8080:8080 haivinh9051/tms-admin:develop
+docker run -p 4173:4173 haivinh9051/tms-admin:develop
 ```
 
 #### GitHub Actions
@@ -621,7 +621,7 @@ docker pull haivinh9051/tms-admin:develop
 sudo journalctl -u cloudflared-tunnel -n 50
 
 # Test local access
-curl http://localhost:8080
+curl http://localhost:4173
 
 # Verify Cloudflare DNS
 nslookup admin.clound.io.vn
@@ -671,7 +671,7 @@ Container dies → restart: always policy → Auto-restart
 - [ ] Docker images on Docker Hub tagged `develop`
 - [ ] Ubuntu Server: Docker containers UP
 - [ ] Ubuntu Server: Tunnel status ACTIVE
-- [ ] Local test: `curl http://localhost:8080` → 200 OK
+- [ ] Local test: `curl http://localhost:4173` → 200 OK
 - [ ] Public test: `https://admin.clound.io.vn` → Accessible
 - [ ] Watchtower running: `docker ps | grep watchtower`
 - [ ] Auto-restart verified: Kill container → auto-restarts

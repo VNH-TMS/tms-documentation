@@ -23,7 +23,7 @@ target-audience: Backend developers (NestJS)
 Go in this order:
 
 1. **Big Picture:**
-   - [START-HERE.md](../START-HERE.md) - Overview of 3 apps
+   - [START-HERE.md](../START-HERE.md) - Overview of TMS system (2 frontends + backend)
 
 2. **Task Model:**
    - [Task Management FAQ](../../learning/faq/Task-Management-FAQ.md) - Read "Scenario" sections

@@ -30,19 +30,20 @@ After selecting Keycloak for auth (ADR-001), we needed to model authorization:
 
 ### Scenario
 ```
-TMS has three applications serving different users:
+TMS has two frontend applications serving different users:
 
 1. Admin Portal (tms-admin)
-   ├─ Access: Company admins only
+   ├─ Access: Company admins only (via tms-admin Keycloak role)
    ├─ Can: Manage users, assign roles, view all tasks
    
 2. Client App (tms-client)  
-   ├─ Access: Customers/end-users
+   ├─ Access: Customers/end-users (via tms-user Keycloak role)
    ├─ Can: Create personal tasks, join groups, see assigned work
 
-3. Operator Portal (tms-operator)
-   ├─ Access: Support/ops team
-   ├─ Can: Help reset passwords, unlock accounts, view logs
+Additionally, the tms-operator Keycloak role is for support/ops team:
+├─ Access: Support/ops features (not a separate app)
+├─ Can: Access via Admin Portal + dedicated API endpoints
+├─ Allows: Help reset passwords, unlock accounts, view logs
 ```
 
 ### The Question
@@ -55,7 +56,7 @@ TMS has three applications serving different users:
 Keycloak roles:
 ├─ tms-admin (admin portal)
 ├─ tms-user (client app)
-├─ tms-operator (operator portal)
+├─ tms-operator (support/monitoring features - not a separate app)
 ├─ group-owner-marketing (owner in marketing group)
 ├─ group-staff-marketing (staff in marketing group)
 ├─ group-owner-sales (owner in sales group)
@@ -240,7 +241,7 @@ tms-user
 
 tms-operator
 ├─ Who: Support/DevOps team
-├─ Access: Operator portal, logs, health checks
+├─ Access: Support/monitoring features (API endpoints + admin panel)
 ├─ Can: Reset passwords, unlock accounts, view audit logs
 ```
 

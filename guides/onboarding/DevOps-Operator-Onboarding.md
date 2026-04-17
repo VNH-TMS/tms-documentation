@@ -21,41 +21,57 @@ target-audience: DevOps/infrastructure team
 
 ### 1.1 Architecture Overview (20 mins)
 
-TMS has 3 applications:
+TMS has 2 frontend applications + 1 backend API:
 ```
-┌─────────────────────────────────────────┐
-│ Users                                   │
-└──────┬──────────────────────────────────┘
+┌──────────────────────────────────────────────────┐
+│ Users (via browsers)                             │
+└──────┬───────────────────────────────────────────┘
        │
        ▼
-┌──────────────────┐
-│ Keycloak         │  ← Auth gateway
-│ (Port 8081)      │
-└────────┬─────────┘
-         │
-    ┌────┴──────┬──────────┐
-    │            │          │
-    ▼            ▼          ▼
-┌─────────┐  ┌────────┐  ┌──────────┐
-│Backend  │  │Admin   │  │Client    │
-│(3000)   │  │(8001)  │  │(5173)    │
-└────┬────┘  └───┬────┘  └────┬─────┘
-     │           │            │
-     └─────────┬─┴────────────┘
+  ┌──────────────────┐
+  │ Keycloak         │  ← Auth gateway
+  │ (Port 8081)      │     (Login/tokens)
+  └────────┬─────────┘
+           │
+    ┌──────┴──────────┐
+    │                 │
+    ▼                 ▼
+ ┌────────┐     ┌──────────┐
+ │ Admin  │     │ Client   │  ← Frontend Apps
+ │(4173)  │     │ (5173)   │     (User UI)
+ └────┬───┘     └─────┬────┘
+      │               │
+      └───────┬───────┘  ← Both call API
+              │
+              ▼
+        ┌──────────────┐
+        │ Backend API  │  ← API only (no UI)
+        │ (3000)       │     (Business logic)
+        └──────┬───────┘
                │
                ▼
-         ┌──────────────┐
-         │ PostgreSQL   │
-         │ Database     │
-         └──────────────┘
+        ┌──────────────┐
+        │ PostgreSQL   │  ← Database
+        │ (5432)       │
+        └──────────────┘
 ```
 
 **Key services:**
-- **Keycloak:** Authentication (runs on 8081)
-- **Backend:** NestJS API (runs on 3000)
-- **Admin:** Angular portal (runs on 8001)
-- **Client:** Next.js app (runs on 5173)
-- **Database:** PostgreSQL (runs on 5432)
+- **Keycloak:** Authentication provider (runs on 8081)
+- **Admin Portal:** Angular web app (runs on 4173) - for administrators
+- **Client App:** Next.js web app (runs on 5173) - for end-users
+- **Backend API:** NestJS REST API (runs on 3000) - called by both frontends
+- **PostgreSQL:** Database (runs on 5432) - stores all data
+
+**How users interact:**
+1. User opens browser → goes to Admin (4173) or Client (5173)
+2. Redirected to Keycloak login
+3. After login, Keycloak returns JWT token
+4. Frontend stores token, user sees app UI
+5. Frontend calls Backend API with token
+6. Backend validates token, queries database
+7. Backend returns data to frontend
+8. User sees results in UI
 
 ### 1.2 Read These (30 mins)
 

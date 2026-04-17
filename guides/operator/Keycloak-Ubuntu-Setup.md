@@ -272,12 +272,12 @@ Get secret:
 
 Configure:
 1. **Access Type:** Public
-2. **Root URL:** http://192.168.21.129:8001
+2. **Root URL:** http://192.168.21.129:4173
 3. **Valid Redirect URIs:** 
-   - http://192.168.21.129:8001/*
-   - http://localhost:8001/*
-4. **Valid Post Logout Redirect URIs:** http://192.168.21.129:8001/
-5. **Web Origins:** http://192.168.21.129:8001
+   - http://192.168.21.129:4173/*
+   - http://localhost:4173/*
+4. **Valid Post Logout Redirect URIs:** http://192.168.21.129:4173/
+5. **Web Origins:** http://192.168.21.129:4173
 6. Click **Save**
 
 #### Client 3: tms-client (Public - Next.js)

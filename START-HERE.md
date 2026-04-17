@@ -77,7 +77,7 @@ TMS is organized as four separate repositories:
 | `tms-admin` | Administration and support console (Angular) | admin.clound.io.vn | 4173 |
 | `tms-client` | Main end-user application (Next.js) | app.clound.io.vn | 5173 |
 
-**Authentication:** All 3 applications authenticate via Keycloak OAuth2/OIDC  
+**Authentication:** Both frontend applications (tms-admin & tms-client) authenticate via Keycloak OAuth2/OIDC. Backend API validates tokens via Keycloak.  
 **Keycloak:** Separate identity provider deployment (See: [KEYCLOAK-COMPLETE-INDEX.md](guides/KEYCLOAK-COMPLETE-INDEX.md))
 
 ## 6. Quick Answers - Where to Find Everything

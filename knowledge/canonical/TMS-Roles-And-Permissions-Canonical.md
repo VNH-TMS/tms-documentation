@@ -27,7 +27,7 @@ TMS Application
 ├─ Keycloak Global Roles (WHO CAN ACCESS TMS)
 │  ├─ tms-admin → Can access admin portal + operator features
 │  ├─ tms-user → Can access client app + personal tasks + groups
-│  └─ tms-operator → Can access operator portal + logs + support functions
+│  └─ tms-operator → Can access operator/monitoring features (API endpoints + admin panel)
 │
 └─ Database Group Roles (WHAT CAN THEY DO IN EACH GROUP)
    ├─ owner → Full control within that group
@@ -51,7 +51,7 @@ These roles determine **who can access the TMS application at all**.
 
 **Can Access:**
 - ✅ Admin Portal (tms-admin app)
-- ✅ Operator Portal (tms-operator app)
+- ✅ Operator/Monitoring Features (via Admin Portal + API endpoints)
 - ✅ Client App (tms-client app)
 - ✅ User management (create/edit/delete users)
 - ✅ Group management (create/edit/delete groups)
@@ -111,7 +111,7 @@ Scenario 3: Reset forgotten password
 - ✅ Group tasks (see assigned + visible ones)
 - ✅ Subtasks (work on assigned, review if group leader)
 - ❌ Admin Portal (no access)
-- ❌ Operator Portal (no access)
+- ❌ Operator/Monitoring Features (no access)
 - ❌ Other users' personal tasks (no access)
 - ❌ Audit logs (no access)
 
@@ -188,22 +188,22 @@ Scenario 3: Bob suggests task (staff initiative)
 ### Role: `tms-operator`
 
 **Who gets this?**
-- Support team
-- DevOps team
-- Infrastructure monitoring
+- Support/operations team
+- Infrastructure/DevOps team
+- Anyone handling user support and system monitoring
 
-**Access Level:** System monitoring + user support
+**Access Level:** Limited to support/monitoring tasks
 
 **Can Access:**
-- ✅ Operator Portal (tms-operator app)
-- ✅ Audit logs (view login history, actions taken)
-- ✅ System health dashboard (is Keycloak up? Is DB up?)
-- ✅ User support functions (reset password, unlock account)
-- ✅ Error logs (troubleshoot issues)
-- ❌ Modify user data (can't change emails, can't delete tasks)
-- ❌ Modify system config (can't change Keycloak settings)
-- ❌ Client App (can't use for actual task work)
-- ❌ Admin Portal (no access to user management)
+- ✅ Operator/Monitoring Features (via Admin Panel + API endpoints)
+- ✅ View system logs and audit trail
+- ✅ Reset user passwords (support function)
+- ✅ Unlock locked accounts
+- ✅ View user access logs
+- ❌ Admin Portal full features (limited operator features only)
+- ❌ Client App (no access)
+- ❌ Modify system settings
+- ❌ Assign roles (only admins can do this)
 
 **Permissions:**
 ```
@@ -213,6 +213,37 @@ Support Functions:
 ├─ Unlock locked account (after N failed logins)
 ├─ View user's login history (when did they last login?)
 ├─ Resend email verification
+└─ Contact Keycloak admin if complex issues
+
+System Monitoring:
+├─ View application logs
+├─ Check Keycloak health (up/down)
+├─ Check database health (responding?)
+├─ Monitor API performance
+├─ Set up alerts (CPU, memory, disk)
+└─ View error rates by endpoint
+```
+
+**Example Scenarios:**
+```
+Scenario 1: User locked out
+├─ User: "Can't login, keep getting wrong password"
+├─ Operator: "Let me check..."
+├─ Operator: View user, see 10 failed attempts
+├─ Operator: Click "Unlock account"
+└─ User: Can now try login again
+
+Scenario 2: API is slow
+├─ Team: "The app is sluggish"
+├─ Operator: Check monitoring dashboard
+├─ Operator: See database response time is 2s (should be <100ms)
+└─ Operator: Escalate to DBA for query optimization
+
+Scenario 3: Email verification not working
+├─ User: "Didn't get email verification"
+├─ Operator: Find user, click "Resend verification"
+└─ User: Receives new email → verifies account
+```
 └─ Contact Keycloak admin if complex issues
 
 System Monitoring:
@@ -350,7 +381,7 @@ Quick reference: Can user do X?
 |--------|---|---|---|---|
 | **Login to Client App** | ✅ | ✅ | ✅ | ❌ |
 | **Access Admin Portal** | ✅ | ❌ | ❌ | ❌ |
-| **Access Operator Portal** | ✅ | ❌ | ❌ | ✅ |
+| **Access Operator Features** | ✅ | ❌ | ❌ | ✅ |
 | **Create Personal Task** | ✅ | ✅ | ✅ | ❌ |
 | **Create Group Task** | ✅ | ❌ | ✅ | ❌ |
 | **Create Subtask** | ✅ | ❌ | ✅ | ❌ |
