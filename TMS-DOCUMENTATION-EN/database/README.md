@@ -3,6 +3,7 @@
 ## Contents
 
 - [data-contracts.md](./data-contracts.md) — Table ownership, unique constraints, performance indexes, and migration rules.
+- **[erd-and-diagrams.md](./erd-and-diagrams.md)** — Exact Mermaid `erDiagram` for all 4 live PostgreSQL 16 databases (`tms_task_db`, `tms_group_db`, `tms_chat_db`, `tms_notification_db`), cross-service logical FKs, and core sequence diagrams.
 
 ## Storage Topology
 
