@@ -308,3 +308,113 @@ sequenceDiagram
         Note over CH,B: Im lang — chi cap nhat Socket.IO
     end
 ```
+
+---
+
+## 7. Sơ đồ Triển khai & Vùng Mạng (Deployment & Network Topology)
+
+```mermaid
+flowchart TB
+    subgraph Z1["Vung 1 — Internet cong cong"]
+        USER["Web / Admin / iOS 16.4+ PWA"]
+        PUSH_GW["Apple APNs / Google FCM"]
+    end
+
+    subgraph Z2["Vung 2 — Cloudflare Edge (TLS)"]
+        CF["Cloudflare Tunnel (cloudflared 2026.3.0)\nKhong mo port 80/443 · An IP VM"]
+    end
+
+    subgraph Z3["Vung 3 — Host Ubuntu 24.04.4 LTS (Docker Compose)"]
+        subgraph EDGE["Chi bind Loopback (127.0.0.1)"]
+            GW["tms-gateway (nginx:1.27)\n127.0.0.1:3001 · 50M body"]
+            AD["tms-admin (Next.js 14)\n127.0.0.1:3002"]
+            DOK["Dokploy v0.29.13\n(UI xem CPU/RAM tuy chon)"]
+        end
+
+        subgraph NET["Mang noi bo Docker (Khong public port)"]
+            CL["tms-client (:3000)"]
+            TA["tms-task (:3010)"]
+            GR["tms-group (:3020)"]
+            CH["tms-chat (:3050)"]
+            NO["tms-notification (:3040)"]
+            KC["Keycloak 26.6.0 (:8080)"]
+            RD[("Redis 7 (Pub/Sub)")]
+            PG_APP[("PostgreSQL 16\ntms_task · group · chat · notif")]
+            PG_KC[("PostgreSQL 16\nkeycloak")]
+            VOL[("Docker Volume\nchat_uploads (AES-256-GCM)")]
+        end
+    end
+
+    USER -->|HTTPS| CF
+    CF --> GW
+    CF --> AD
+    GW --> CL
+    GW --> CH
+    GW --> NO
+    CL --> TA
+    CL --> GR
+    CL --> KC
+    GR --> RD
+    RD --> TA
+    RD --> CH
+    CH --> VOL
+    CH --> NO
+    NO -->|VAPID TLS| PUSH_GW
+    TA --> PG_APP
+    GR --> PG_APP
+    CH --> PG_APP
+    NO --> PG_APP
+    KC --> PG_KC
+```
+
+---
+
+## 8. Sơ đồ Vòng đời Trạng thái (State Diagrams)
+
+### 8.1. Vòng đời Công việc (Task)
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending_assignment : Import Excel / loi moi dang cho
+    [*] --> todo : Tao truc tiep cho thanh vien active
+    pending_assignment --> todo : group.member.added / cron 15 phut
+    todo --> in_progress : Thanh vien bat dau lam
+    in_progress --> done : Hoan thanh (co minh chung neu bat buoc)
+    done --> in_progress : Mo lai / yeu cau sua
+    in_progress --> todo : Thu hoi khi thanh vien roi nhom
+    todo --> [*] : Xoa mem (deleted_at)
+    done --> [*] : Xoa mem (deleted_at)
+```
+
+### 8.2. Vòng đời Lời mời vào Nhóm (Invitation)
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending : Moi truc tiep bang username
+    [*] --> pending_approval : Tham gia qua invite link
+    pending --> accepted : updateMany nguyen tu (status = 'pending')
+    pending --> rejected : Nguoi duoc moi tu choi
+    pending --> expired : Het han 7 ngay (expires_at)
+    pending_approval --> approved : Leader duyet
+    pending_approval --> rejected_by_leader : Leader tu choi
+    accepted --> [*]
+    approved --> [*]
+    rejected --> [*]
+    rejected_by_leader --> [*]
+    expired --> [*]
+```
+
+---
+
+## 9. Sơ đồ Luồng CI/CD Tự động
+
+```mermaid
+flowchart LR
+    DEV["Developer\ngit push origin develop"] --> GHA["GitHub Actions\n(concurrency: cancel-in-progress)"]
+    GHA --> BUILD["Docker Build\n(Next.js / NestJS / Prisma)"]
+    BUILD --> DH["Docker Hub\nimage :develop"]
+    DH --> WT["Watchtower tren VM\n(quet ~2 phut)"]
+    WT --> RUN["Khoi dong lai container\n(Nginx DNS 127.0.0.11 tu nhan IP moi)"]
+    NOTE["Luu y: them env/volume moi thi\nchay tay docker compose up -d 1 lan"]
+    RUN -.-> NOTE
+```

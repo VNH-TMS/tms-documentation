@@ -308,3 +308,113 @@ sequenceDiagram
         Note over CH,B: Silent — Socket.IO update only
     end
 ```
+
+---
+
+## 7. Deployment & Network Topology (3 Security Zones)
+
+```mermaid
+flowchart TB
+    subgraph Z1["Zone 1 — Public Internet"]
+        USER["Web / Admin / iOS 16.4+ PWA"]
+        PUSH_GW["Apple APNs / Google FCM"]
+    end
+
+    subgraph Z2["Zone 2 — Cloudflare Edge (TLS)"]
+        CF["Cloudflare Tunnel (cloudflared 2026.3.0)\nNo open host 80/443 ports · Hidden VM IP"]
+    end
+
+    subgraph Z3["Zone 3 — Ubuntu 24.04.4 LTS Host (Docker Compose)"]
+        subgraph EDGE["Host Loopback Bindings (127.0.0.1 only)"]
+            GW["tms-gateway (nginx:1.27)\n127.0.0.1:3001 · 50M body"]
+            AD["tms-admin (Next.js 14)\n127.0.0.1:3002"]
+            DOK["Dokploy v0.29.13\n(Optional CPU/RAM UI)"]
+        end
+
+        subgraph NET["Docker Internal Network (No Public Ports)"]
+            CL["tms-client (:3000)"]
+            TA["tms-task (:3010)"]
+            GR["tms-group (:3020)"]
+            CH["tms-chat (:3050)"]
+            NO["tms-notification (:3040)"]
+            KC["Keycloak 26.6.0 (:8080)"]
+            RD[("Redis 7 (Pub/Sub)")]
+            PG_APP[("PostgreSQL 16\ntms_task · group · chat · notif")]
+            PG_KC[("PostgreSQL 16\nkeycloak")]
+            VOL[("Docker Volume\nchat_uploads (AES-256-GCM)")]
+        end
+    end
+
+    USER -->|HTTPS| CF
+    CF --> GW
+    CF --> AD
+    GW --> CL
+    GW --> CH
+    GW --> NO
+    CL --> TA
+    CL --> GR
+    CL --> KC
+    GR --> RD
+    RD --> TA
+    RD --> CH
+    CH --> VOL
+    CH --> NO
+    NO -->|VAPID TLS| PUSH_GW
+    TA --> PG_APP
+    GR --> PG_APP
+    CH --> PG_APP
+    NO --> PG_APP
+    KC --> PG_KC
+```
+
+---
+
+## 8. Lifecycle State Diagrams
+
+### 8.1. Task Execution Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending_assignment : Created via Excel / invite pending
+    [*] --> todo : Created directly for active member
+    pending_assignment --> todo : group.member.added / 15m cron
+    todo --> in_progress : Member starts work
+    in_progress --> done : Complete (evidence uploaded if required)
+    done --> in_progress : Reopened / reworked
+    in_progress --> todo : Unassigned on member removal
+    todo --> [*] : Soft deleted (deleted_at)
+    done --> [*] : Soft deleted (deleted_at)
+```
+
+### 8.2. Group Invitation Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending : Direct username invite
+    [*] --> pending_approval : Joined via shareable invite link
+    pending --> accepted : Atomic updateMany (status = 'pending')
+    pending --> rejected : Invitee declines
+    pending --> expired : Past 7-day expires_at
+    pending_approval --> approved : Group leader approves
+    pending_approval --> rejected_by_leader : Group leader rejects
+    accepted --> [*]
+    approved --> [*]
+    rejected --> [*]
+    rejected_by_leader --> [*]
+    expired --> [*]
+```
+
+---
+
+## 9. CI/CD & Automated Deployment Pipeline
+
+```mermaid
+flowchart LR
+    DEV["Developer\ngit push origin develop"] --> GHA["GitHub Actions\n(concurrency: cancel-in-progress)"]
+    GHA --> BUILD["Docker Build\n(Next.js / NestJS / Prisma)"]
+    BUILD --> DH["Docker Hub\n:develop image"]
+    DH --> WT["Watchtower on VM\n(~2 min poll)"]
+    WT --> RUN["Rolling Container Restart\n(Nginx DNS 127.0.0.11 auto-updates)"]
+    NOTE["Note: run docker compose up -d\nmanually once when adding new env/volumes"]
+    RUN -.-> NOTE
+```
