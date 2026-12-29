@@ -1,0 +1,4 @@
+# Frontend & BFF `tms-client` (Port `:3000`)
+- **Container:** `tms-server-tms-client-1` | **Domain:** `https://app.clound.io.vn/` | **Baseline:** `09da8a2`
+- Gồm `ProjectBoardView.tsx` (Kanban 4 cột, `?slim=1`, 40 thẻ/cột, avatar `4 + +N`, kéo thả mobile `60ms`, nhóm rỗng vẫn có Import Excel/Mời người), `ImportTasksModal.tsx` (7 cột phẳng, icon SVG, Dark/Light), `NotificationBell.tsx` + `PushNotificationToggle.tsx` (2 tab, nút **`Bật Push`** + hướng dẫn Safari *Thêm vào MH chính* cho iOS 16.4+, polling `5.5s`), `ChatPanel.tsx` (2 tab **Nhóm / Cá nhân** có huy hiệu đếm số tin nhắn chưa đọc riêng từng tab), `ThemeLocaleContext` (Slate + Royal Indigo, VI/EN).
+- **Tài nguyên PWA (`public/`):** `manifest.json` (`standalone`), `sw.js` (`push` & `notificationclick`), bộ icon `apple-touch-icon.png` / `icon-192.png` / `icon-512.png` (được copy tường minh vào `Dockerfile` stage Production), và route BFF `/api/notifications/[[...path]]` chuyển tiếp `push/*`.

@@ -1,130 +1,96 @@
----
-title: TMS Documentation Hub
-doc-type: Documentation Index
-author: TMS Architecture Team
-status: Active
-version: 2.0
-last-updated: 2026-04-06
-classification: Internal - Documentation Navigation
----
+# VNH-TMS — Distributed Task Management & Real-time Collaboration Platform
 
-# TMS Documentation Hub
+[![Architecture](https://img.shields.io/badge/Architecture-Microservices-2b5466)](#architecture)
+[![Backend](https://img.shields.io/badge/Backend-NestJS%20%7C%20Prisma-e0234e)](#services)
+[![Frontend](https://img.shields.io/badge/Frontend-Next.js%2014%20(App%20Router)-000000)](#services)
+[![Auth](https://img.shields.io/badge/Auth-Keycloak%2026%20(OIDC%2FSSO)-4d4d4d)](#security--highlights)
+[![Database](https://img.shields.io/badge/Database-PostgreSQL%2016%20%7C%20Redis%207-336791)](#architecture)
+[![Deploy](https://img.shields.io/badge/Deploy-Docker%20Compose%20%7C%20Cloudflare%20Tunnel-f38020)](#deployment)
 
-## Getting Started
-
-If you are unsure where to begin, start with:
-
-- [START-HERE.md](START-HERE.md)
-- [learning/overview/TMS-Enterprise-Overview.md](learning/overview/TMS-Enterprise-Overview.md)
+**VNH-TMS** is a production-grade microservices platform for 3-tier task management (Project → Shared Task → Personal Task), drag-and-drop Kanban boards, bulk Excel imports, encrypted real-time chat (text, images, documents, voice messages), and mobile **PWA Web Push** notifications (including iOS 16.4+).
 
 ---
 
-# 1. Purpose
+## Documentation
 
-This document is the central navigation hub for TMS documentation.
-
-It provides the canonical structure, ownership boundaries, and the main entry points for architecture, lifecycle, governance, learning, and operational material.
-
----
-
-# 2. Scope
-
-This documentation index applies to:
-
-- The TMS product and its task-management domain
-- Architectural and platform overview documents
-- Operational and lifecycle guidance
-- Governance, policy, and contribution material
-
-It defines how the documentation is organized and how readers should navigate it.
+| Language | Directory | Description |
+| :--- | :--- | :--- |
+| **English** | [`TMS-DOCUMENTATION-NEW/`](./TMS-DOCUMENTATION-NEW/README.md) | Complete production architecture, API contracts, runtime flows, security, and setup guides. |
+| **Tiếng Việt** | [`TMS-DOCUMENTATION-VI/`](./TMS-DOCUMENTATION-VI/README.md) | Full Vietnamese documentation mirror covering architecture, ADR decisions, and operations. |
 
 ---
 
-# 3. Definitions
+## Architecture
 
-**Canonical Document** - The authoritative source for a topic. Any deviation must be explicitly approved and documented.
+```mermaid
+flowchart LR
+    U["Web / Admin / iOS PWA"] -->|HTTPS| CF["Cloudflare Tunnel"]
+    CF --> GW["Nginx Gateway (1.27)"]
 
-**Documentation Hub** - The root index used for navigation, traceability, and governance.
+    GW -->|/| CL["tms-client (Next.js 14 BFF)"]
+    GW -->|/admin| AD["tms-admin (Next.js 14)"]
+    GW -->|/socket.io| CH["tms-chat (Socket.IO)"]
+    GW -->|/notification-ws| NO["tms-notification (Web Push)"]
 
-**Docs-Only Repository** - A repository that describes the system, standards, and operating model without containing application source code.
+    CL -->|HTTP| TA["tms-task"]
+    CL -->|HTTP| GR["tms-group"]
+    CL -->|HTTP| CH
+    CL -->|HTTP| NO
+    CL -->|OIDC / JWT| KC["Keycloak 26.6"]
 
----
+    GR -->|Publish| RD["Redis 7 Pub/Sub"]
+    RD -->|Subscribe| TA
+    RD -->|Subscribe| CH
+    CH -->|Internal Secret| NO
 
-# 4. Documentation Structure
-
-## 4.1 Learning & Overview
-
-High-level business and product context for understanding TMS.
-
-- [Learning Index](learning/overview/README.md)
-- [Enterprise Overview](learning/overview/TMS-Enterprise-Overview.md)
-- [FAQ](learning/faq/README.md)
-- [Troubleshooting](learning/troubleshooting/README.md)
-
-## 4.2 Architecture
-
-Core system, platform, and foundation architecture for TMS.
-
-### Foundation Architecture
-
-- [Architecture Index](architecture/README.md)
-- [Foundation Index](architecture/foundation/README.md)
-- [Repository Architecture](architecture/foundation/TMS-Repository-Architecture.md)
-- [Software Architecture Overview](architecture/foundation/TMS-Software-Architecture-Overview.md)
-- [Technology Stack Standard](architecture/foundation/TMS-Technology-Stack-Standard.md)
-- [CI/CD Architecture](architecture/foundation/TMS-CI-CD.md)
-
-### Platform Architecture
-
-- [Platform Index](architecture/platform/README.md)
-- [Platform Big Picture](architecture/platform/TMS-Platform-Big-Picture.md)
-- [Database Design](architecture/platform/TMS-Database-Design-Migration.md)
-- [Task Domain Spec](architecture/platform/TMS-Task-Domain-Spec.md)
-
-## 4.3 Lifecycle
-
-Release, operations, monitoring, and scaling guidance.
-
-- [Lifecycle Index](lifecycle/README.md)
-- [Platform Lifecycle](lifecycle/platform/README.md)
-- [Operations & Runbooks](lifecycle/operations/README.md)
-- [Scalability & Performance](lifecycle/platform/TMS-Scalability-Performance.md)
-- [Operations Maintenance](lifecycle/operations/TMS-Operations-Maintenance.md)
-- [Troubleshooting & Monitoring](lifecycle/operations/TMS-Troubleshooting-Monitoring.md)
-
-## 4.4 Governance
-
-Policies, compliance, and contribution rules.
-
-- [Governance Index](governance/README.md)
-- [Policies Index](governance/policies/README.md)
-- [Compliance Index](governance/compliance/README.md)
-
-## 4.5 Guides and Knowledge
-
-- [Developer Guides](guides/developer/README.md)
-- [Operator Guides](guides/operator/README.md)
-- [Knowledge Index](knowledge/README.md)
-- [Glossary](knowledge/glossary/TMS-Glossary.md)
-- [Strategy Index](knowledge/strategy/README.md)
+    TA --> DBT[("tms_task")]
+    GR --> DBG[("tms_group")]
+    CH --> DBC[("tms_chat")]
+    NO --> DBN[("tms_notification")]
+    KC --> DBK[("keycloak")]
+```
 
 ---
 
-# 5. Notes
+## Services
 
-- Always follow the canonical files in the folders above.
-- This repository explains the system and its standards; it does not contain application code.
-- Application repositories are maintained separately from this documentation hub.
+| Repository | Port | Stack | Responsibility | Database |
+| :--- | :-: | :--- | :--- | :--- |
+| [`tms-client`](./tms-client) | `3000` | Next.js 14, React, TypeScript | User app (Kanban, Tasks, Excel Import, Chat, Voice, PWA Web Push) & BFF routes | — |
+| [`tms-admin`](./tms-admin) | `3002` | Next.js 14, React, TypeScript | Admin console (Users, RBAC hierarchy, password resets, group rescue, audit logs) | — |
+| [`tms-gateway`](./tms-gateway) | `3001` | Nginx `1.27-alpine` | Reverse proxy for HTTP & WebSocket (`/socket.io`, `/notification-ws`, `50M` body) | — |
+| [`tms-task`](./tms-task) | `3010` | NestJS 11, Prisma 7 | 3-tier tasks, Kanban `?slim=1`, Excel bulk import, 15-min reconciliation cron | `tms_task` |
+| [`tms-group`](./tms-group) | `3020` | NestJS, Prisma 7 | Groups, memberships, atomic invitations, ownership transfer, Redis event publisher | `tms_group` |
+| [`tms-chat`](./tms-chat) | `3050` | NestJS, Prisma 6, Socket.IO | Group/1-1 chat, advisory lock dedup, AES-256-GCM files & voice, mute/`@mention` | `tms_chat` |
+| [`tms-notification`](./tms-notification) | `3040` | NestJS, Prisma 7, `web-push` | Notifications, Socket.IO delivery, VAPID Web Push subscriptions & deep-linking | `tms_notification` |
 
-## 6. Repository Landscape
+---
 
-TMS is currently split into four repositories:
+## Security & Highlights
 
-| Repository | Role |
-|------------|------|
-| `tms-documentation` | Documentation hub, architecture, governance, lifecycle, and knowledge |
-| `tms-backend` | Backend API, business logic, data access, and background jobs |
-| `tms-client` | End-user web application |
-| `tms-admin` | Administration interface and internal support workflows |
+- **Database-per-Service Isolation:** 4 dedicated backend PostgreSQL 16 databases plus a separate Keycloak database; zero public database or Redis ports.
+- **Centralized Identity (Keycloak 26.6):** OIDC/OAuth2 SSO (`realm: tms`), stateless JWT verification, 24-hour session configuration for mobile PWAs, and RBAC.
+- **Encrypted Chat Attachments & Voice:** Files (images including HEIC/HEIF, PDF, Word, Excel, audio voice clips up to `25 MB`) are encrypted with **AES-256-GCM** at rest and streamed only via authenticated room-member checks (`401` / `403`).
+- **Concurrency Safety:** PostgreSQL `pg_advisory_xact_lock` prevents duplicate 1-1 DM rooms; conditional `updateMany` transactions guard invitation acceptance against race conditions.
+- **Event-Driven Sync with Self-Healing:** Redis 7 Pub/Sub propagates `group.member.added`, `group.member.removed`, and `group.ownership.transferred`, backed by a 15-minute reconciliation cron in `tms-task`.
+- **Performance Optimization:** Kanban `?slim=1` mode with composite indexes cuts payload size by **97.31%** (`133.8 KB → 3.6 KB`) and latency from **`284 ms → 57 ms`**.
+- **Mobile Web Push (VAPID):** Zero-cost push delivery via APNs/FCM with deep-linking (`/chat?roomId=...`), per-room mute with `@mention` override, and automatic unsubscribe/rebind on logout/login.
 
-The documentation repo defines the standards for the other three repos.
+---
+
+## Deployment
+
+- **Host:** Ubuntu `24.04.4 LTS` with Docker Engine & Docker Compose.
+- **Ingress:** Cloudflare Tunnel (`cloudflared`) provides TLS/HTTPS without exposing host HTTP/DB ports.
+- **CI/CD:** Push to `develop` or `main` triggers **GitHub Actions** (with concurrency cancellation) to build and push Docker images to Docker Hub; **Watchtower** rolls out updates automatically.
+- **Monitoring:** Optional **Dokploy** UI for viewing container health, CPU, and RAM usage.
+
+---
+
+## Local Development
+
+1. Copy `.env.example` to `.env` (or `.env.local`) inside each service and configure your local credentials.
+2. Start local PostgreSQL, Redis, and Keycloak instances.
+3. Run each service with `pnpm install && pnpm dev` (see individual service READMEs for details).
+
+> Never commit `.env` files, private keys, or server credentials.
