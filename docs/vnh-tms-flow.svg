@@ -1,0 +1,169 @@
+﻿<svg viewBox="0 0 980 420" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <style>
+      .flow-line {
+        fill: none;
+        stroke: #3a6b80;
+        stroke-width: 2;
+        stroke-dasharray: 6 6;
+        animation: dashMove 1.4s linear infinite;
+      }
+      .flow-yes {
+        fill: none;
+        stroke: #34d399;
+        stroke-width: 2;
+        stroke-dasharray: 6 6;
+        animation: dashMove 1.2s linear infinite;
+      }
+      .flow-no {
+        fill: none;
+        stroke: #f87171;
+        stroke-width: 1.8;
+        stroke-dasharray: 5 5;
+        animation: dashMove 1.5s linear infinite;
+      }
+      .flow-async {
+        fill: none;
+        stroke: #e6bf73;
+        stroke-width: 2;
+        stroke-dasharray: 6 6;
+        animation: dashMove 1.6s linear infinite;
+      }
+      @keyframes dashMove {
+        from { stroke-dashoffset: 24; }
+        to   { stroke-dashoffset: 0; }
+      }
+      .box { rx: 8; ry: 8; fill: #162c42; stroke: #3a6b80; stroke-width: 1.4; }
+      .box-accent { rx: 8; ry: 8; fill: #1b354d; stroke: #c99432; stroke-width: 1.6; }
+      .box-err { rx: 7; ry: 7; fill: #3b1c22; stroke: #f87171; stroke-width: 1.4; }
+      .box-ok { rx: 7; ry: 7; fill: #13382c; stroke: #34d399; stroke-width: 1.4; }
+      .title { font-size: 12px; font-weight: 700; fill: #f1f5f9; }
+      .sub { font-size: 9.5px; fill: #9eb4c4; }
+      .lbl { font-size: 9px; font-weight: 700; }
+    </style>
+    <marker id="arr-b" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+      <polygon points="0 0, 7 3, 0 6" fill="#5da0ba"/>
+    </marker>
+    <marker id="arr-g" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+      <polygon points="0 0, 7 3, 0 6" fill="#34d399"/>
+    </marker>
+    <marker id="arr-r" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+      <polygon points="0 0, 7 3, 0 6" fill="#f87171"/>
+    </marker>
+    <marker id="arr-y" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto">
+      <polygon points="0 0, 7 3, 0 6" fill="#e6bf73"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="980" height="420" rx="14" fill="#0d1824" stroke="#243f56" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="28" y="34" font-size="16" font-weight="700" fill="#e6bf73">VNH-TMS — Live Animated Request, Auth &amp; Event Flow</text>
+  <text x="28" y="52" font-size="10.5" fill="#9eb4c4">If / Else decision paths: Keycloak JWT verification · Room mute vs @mention push override · Redis Pub/Sub + 15m self-healing cron</text>
+
+  <!-- FLOW 1: INGRESS + AUTH IF/ELSE -->
+  <path id="p-ingress" class="flow-line" d="M 136 122 L 174 122" marker-end="url(#arr-b)"/>
+  <path id="p-cf" class="flow-line" d="M 294 122 L 332 122" marker-end="url(#arr-b)"/>
+  <path id="p-gw" class="flow-line" d="M 452 122 L 494 122" marker-end="url(#arr-b)"/>
+
+  <!-- Decision: JWT Valid? -->
+  <path id="p-jwt-no" class="flow-no" d="M 556 156 L 556 188 L 622 188" marker-end="url(#arr-r)"/>
+  <path id="p-jwt-yes" class="flow-yes" d="M 618 122 L 664 122" marker-end="url(#arr-g)"/>
+  <path id="p-to-db" class="flow-line" d="M 804 122 L 842 122" marker-end="url(#arr-b)"/>
+
+  <!-- Moving Dots (Flow 1) -->
+  <circle r="3.6" fill="#7dd3fc">
+    <animateMotion dur="2.2s" repeatCount="indefinite" path="M 136 122 L 494 122"/>
+  </circle>
+  <circle r="3.6" fill="#34d399">
+    <animateMotion dur="2s" begin="1.1s" repeatCount="indefinite" path="M 618 122 L 842 122"/>
+  </circle>
+  <circle r="3.2" fill="#f87171">
+    <animateMotion dur="2.8s" begin="0.6s" repeatCount="indefinite" path="M 556 156 L 556 188 L 622 188"/>
+  </circle>
+
+  <!-- Nodes (Row 1) -->
+  <rect class="box" x="26" y="96" width="110" height="52"/>
+  <text class="title" x="81" y="119" text-anchor="middle">User / PWA</text>
+  <text class="sub" x="81" y="135" text-anchor="middle">Web · iOS 16.4+</text>
+
+  <rect class="box" x="176" y="96" width="118" height="52"/>
+  <text class="title" x="235" y="119" text-anchor="middle">Cloudflare</text>
+  <text class="sub" x="235" y="135" text-anchor="middle">Tunnel (HTTPS)</text>
+
+  <rect class="box" x="334" y="96" width="118" height="52"/>
+  <text class="title" x="393" y="119" text-anchor="middle">Nginx GW</text>
+  <text class="sub" x="393" y="135" text-anchor="middle">1.27 · 50M Body</text>
+
+  <!-- Diamond: JWT Valid? -->
+  <polygon points="556,88 618,122 556,156 494,122" fill="#233b52" stroke="#e6bf73" stroke-width="1.6"/>
+  <text class="lbl" x="556" y="120" text-anchor="middle" fill="#ffffff">JWT Valid?</text>
+  <text font-size="8" x="556" y="132" text-anchor="middle" fill="#e6bf73">(Keycloak)</text>
+
+  <text class="lbl" x="640" y="114" text-anchor="middle" fill="#34d399">YES</text>
+  <text class="lbl" x="572" y="176" fill="#f87171">NO</text>
+
+  <rect class="box-ok" x="666" y="96" width="138" height="52"/>
+  <text class="title" x="735" y="119" text-anchor="middle">Microservices</text>
+  <text class="sub" x="735" y="135" text-anchor="middle">task · group · chat · notif</text>
+
+  <rect class="box" x="844" y="96" width="112" height="52"/>
+  <text class="title" x="900" y="119" text-anchor="middle">Postgres 16</text>
+  <text class="sub" x="900" y="135" text-anchor="middle">5 isolated DBs</text>
+
+  <rect class="box-err" x="624" y="168" width="142" height="38"/>
+  <text class="lbl" x="695" y="191" text-anchor="middle" fill="#fecaca">401 Unauthorized / Reject</text>
+
+  <!-- Divider -->
+  <line x1="26" y1="226" x2="954" y2="226" stroke="#1f384d" stroke-width="1"/>
+
+  <!-- FLOW 2: CHAT + MUTE / @MENTION IF/ELSE -->
+  <text x="28" y="248" font-size="11" font-weight="700" fill="#7dd3fc">REAL-TIME CHAT &amp; PUSH DECISION</text>
+  <path class="flow-line" d="M 164 288 L 210 288" marker-end="url(#arr-b)"/>
+  <path class="flow-line" d="M 358 288 L 404 288" marker-end="url(#arr-b)"/>
+  <path class="flow-yes" d="M 556 288 L 628 288" marker-end="url(#arr-g)"/>
+  <path class="flow-no" d="M 480 320 L 480 348 L 628 348" marker-end="url(#arr-r)"/>
+
+  <circle r="3.4" fill="#34d399">
+    <animateMotion dur="2.1s" repeatCount="indefinite" path="M 556 288 L 628 288"/>
+  </circle>
+  <circle r="3.4" fill="#7dd3fc">
+    <animateMotion dur="2s" repeatCount="indefinite" path="M 164 288 L 404 288"/>
+  </circle>
+
+  <rect class="box" x="26" y="264" width="138" height="48"/>
+  <text class="title" x="95" y="285" text-anchor="middle">Message / Voice</text>
+  <text class="sub" x="95" y="301" text-anchor="middle">AES-256-GCM (25 MB)</text>
+
+  <rect class="box-accent" x="212" y="264" width="146" height="48"/>
+  <text class="title" x="285" y="285" text-anchor="middle">tms-chat (:3050)</text>
+  <text class="sub" x="285" y="301" text-anchor="middle">Advisory Lock + Socket.IO</text>
+
+  <polygon points="480,256 556,288 480,320 404,288" fill="#233b52" stroke="#e6bf73" stroke-width="1.5"/>
+  <text class="lbl" x="480" y="285" text-anchor="middle" fill="#ffffff">Muted?</text>
+  <text font-size="7.8" x="480" y="297" text-anchor="middle" fill="#e6bf73">or @mention</text>
+
+  <text class="lbl" x="590" y="280" text-anchor="middle" fill="#34d399">Notify</text>
+  <text class="lbl" x="545" y="341" text-anchor="middle" fill="#f87171">Muted (no @)</text>
+
+  <rect class="box-ok" x="630" y="264" width="174" height="48"/>
+  <text class="title" x="717" y="285" text-anchor="middle">Web Push (VAPID)</text>
+  <text class="sub" x="717" y="301" text-anchor="middle">APNs / FCM · Deep-link</text>
+
+  <rect class="box" x="630" y="328" width="174" height="40"/>
+  <text class="lbl" x="717" y="352" text-anchor="middle" fill="#cbd5e1">Socket.IO only (silent)</text>
+
+  <!-- Right Panel: ASYNC REDIS PUB/SUB + CRON -->
+  <rect x="822" y="242" width="134" height="150" rx="10" fill="#132638" stroke="#c99432" stroke-width="1.3"/>
+  <text class="lbl" x="889" y="263" text-anchor="middle" fill="#e6bf73">ASYNC EVENT SYNC</text>
+  <text class="sub" x="889" y="284" text-anchor="middle">tms-group</text>
+  <path class="flow-async" d="M 889 292 L 889 312" marker-end="url(#arr-y)"/>
+  <text class="lbl" x="889" y="326" text-anchor="middle" fill="#f8fafc">Redis 7 Pub/Sub</text>
+  <path class="flow-async" d="M 889 334 L 889 354" marker-end="url(#arr-y)"/>
+  <text class="sub" x="889" y="368" text-anchor="middle">tms-task + tms-chat</text>
+  <text font-size="8.2" x="889" y="384" text-anchor="middle" fill="#e6bf73">Cron 15m self-heal</text>
+
+  <!-- Bottom note -->
+  <text x="28" y="396" font-size="9.5" fill="#7c96a8">Pure vector SVG animation · Zero external dependencies · Runs natively inside GitHub Markdown</text>
+</svg>

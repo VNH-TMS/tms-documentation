@@ -22,33 +22,7 @@
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U["Web / Admin / iOS PWA"] -->|HTTPS| CF["Cloudflare Tunnel"]
-    CF --> GW["Nginx Gateway (1.27)"]
-
-    GW -->|/| CL["tms-client (Next.js 14 BFF)"]
-    GW -->|/admin| AD["tms-admin (Next.js 14)"]
-    GW -->|/socket.io| CH["tms-chat (Socket.IO)"]
-    GW -->|/notification-ws| NO["tms-notification (Web Push)"]
-
-    CL -->|HTTP| TA["tms-task"]
-    CL -->|HTTP| GR["tms-group"]
-    CL -->|HTTP| CH
-    CL -->|HTTP| NO
-    CL -->|OIDC / JWT| KC["Keycloak 26.6"]
-
-    GR -->|Publish| RD["Redis 7 Pub/Sub"]
-    RD -->|Subscribe| TA
-    RD -->|Subscribe| CH
-    CH -->|Internal Secret| NO
-
-    TA --> DBT[("tms_task")]
-    GR --> DBG[("tms_group")]
-    CH --> DBC[("tms_chat")]
-    NO --> DBN[("tms_notification")]
-    KC --> DBK[("keycloak")]
-```
+![VNH-TMS Animated Request, Auth & Event Flow](./docs/vnh-tms-flow.svg)
 
 ---
 
